@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+dist
+.vercel
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+playwright-report
+test-results
+blob-report
+.lighthouseci
+coverage
+npm-debug.log*
+.DS_Store
