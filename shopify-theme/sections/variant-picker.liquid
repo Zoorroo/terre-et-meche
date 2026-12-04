@@ -1,0 +1,135 @@
+{% comment %}
+  Terre & Mèche — sélecteur de variantes (émail × taille).
+
+  Section optionnelle pour un thème Online Store 2.0. Elle n’est pas utilisée
+  par la boutique Next.js : c’est le même comportement (pastilles d’émail,
+  tailles, prix et image de la variante) exprimé en Liquid, si la vitrine
+  devait un jour vivre dans un thème Shopify plutôt qu’en headless.
+
+  À placer dans un template produit (`templates/product.json`). Le produit
+  doit exposer une option dont le nom contient « mail » (Émail) pour les
+  pastilles, et une option Taille, Format ou Composition pour les pastilles
+  texte. Les couleurs connues sont listées ci-dessous ; une valeur inconnue
+  retombe sur un disque neutre.
+{% endcomment %}
+
+<section class="tm-picker" data-tm-picker>
+  <p class="tm-picker__price" data-tm-price>{{ product.selected_or_first_available_variant.price | money }}</p>
+
+  {% unless product.has_only_default_variant %}
+    {% for option in product.options_with_values %}
+      <fieldset class="tm-picker__field">
+        <legend>
+          {{ option.name }}
+          {% if option.name contains 'mail' %}
+            — <span data-tm-glaze-label>{{ option.selected_value }}</span>
+          {% endif %}
+        </legend>
+        <div class="tm-picker__options">
+          {% for value in option.values %}
+            <label class="tm-picker__choice">
+              <input
+                type="radio"
+                name="options[{{ option.name | escape }}]"
+                value="{{ value | escape }}"
+                {% if option.selected_value == value %}checked{% endif %}
+                data-tm-option="{{ option.position }}"
+              >
+              {% if option.name contains 'mail' %}
+                <span class="tm-picker__swatch" style="background: {{ value | downcase | replace: 'é', 'e' | replace: ' ', '-' | prepend: '--tm-' }}" data-swatch="{{ value | escape }}"></span>
+                <span class="visually-hidden">{{ value }}</span>
+              {% else %}
+                <span class="tm-picker__pill">{{ value }}</span>
+              {% endif %}
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+  {% endunless %}
+
+  <p class="tm-picker__stock" data-tm-stock>
+    {% if product.selected_or_first_available_variant.available %}
+      En stock
+    {% else %}
+      Épuisé
+    {% endif %}
+  </p>
+
+  <script type="application/json" data-tm-variants>
+    {{ product.variants | json }}
+  </script>
+</section>
+
+{% stylesheet %}
+  .tm-picker { --sand: #efe7dc; --green: #24352b; --line: #ddd2c2; color: var(--green); font-family: Manrope, sans-serif; }
+  .tm-picker__price { font-family: "DM Serif Display", Georgia, serif; font-size: 1.75rem; margin: 0 0 1rem; }
+  .tm-picker__field { border: 0; padding: 0; margin: 1.25rem 0 0; }
+  .tm-picker__field legend { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.6rem; }
+  .tm-picker__options { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .tm-picker__choice input { position: absolute; opacity: 0; }
+  .tm-picker__swatch { width: 34px; height: 34px; border-radius: 999px; display: block; border: 3px solid var(--sand); outline: 1px solid var(--line); background: #c46a3f; }
+  .tm-picker__choice input:checked + .tm-picker__swatch { outline: 2px solid var(--green); }
+  .tm-picker__choice input:focus-visible + .tm-picker__swatch,
+  .tm-picker__choice input:focus-visible + .tm-picker__pill { outline: 2px solid var(--green); outline-offset: 3px; }
+  .tm-picker__pill { border: 1px solid var(--line); background: #f6f1e9; border-radius: 999px; padding: 0.6rem 1rem; display: inline-block; }
+  .tm-picker__choice input:checked + .tm-picker__pill { border: 2px solid var(--green); }
+  .tm-picker__stock { font-size: 0.8125rem; margin-top: 1rem; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tm-picker [data-swatch="Rouille"] { background: #c46a3f; }
+  .tm-picker [data-swatch="Sauge"] { background: #7f8f7a; }
+  .tm-picker [data-swatch="Grès clair"], .tm-picker [data-swatch="Gres clair"] { background: #e9e2d6; }
+  .tm-picker [data-swatch="Mer"] { background: #5f7a84; }
+  .tm-picker [data-swatch="Brut"] { background: #d8cdbb; }
+  .tm-picker [data-swatch="Forêt"], .tm-picker [data-swatch="Foret"] { background: #24352b; }
+  .tm-picker [data-swatch="Brume"] { background: #8fa0a6; }
+  .tm-picker [data-swatch="Terre cuite"] { background: #9a6a46; }
+  .tm-picker [data-swatch="Sable"] { background: #e6d3b3; }
+{% endstylesheet %}
+
+{% javascript %}
+  document.querySelectorAll("[data-tm-picker]").forEach((root) => {
+    const variants = JSON.parse(root.querySelector("[data-tm-variants]").textContent);
+    const price = root.querySelector("[data-tm-price]");
+    const stock = root.querySelector("[data-tm-stock]");
+    const glazeLabel = root.querySelector("[data-tm-glaze-label]");
+    const money = (cents) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
+
+    function selectedOptions() {
+      return [...root.querySelectorAll("input[type=radio]:checked")].map((input) => input.value);
+    }
+
+    function render() {
+      const chosen = selectedOptions();
+      const variant = variants.find((item) => item.options.every((value, index) => value === chosen[index]));
+      if (!variant) return;
+      price.textContent = money(variant.price);
+      stock.textContent = variant.available ? "En stock" : "Épuisé";
+      if (glazeLabel && chosen[0]) glazeLabel.textContent = chosen[0];
+      const input = document.querySelector('form[action*="/cart/add"] [name="id"]');
+      if (input) input.value = variant.id;
+      if (variant.featured_image && variant.featured_image.src) {
+        const image = document.querySelector(".product__media img, .product-media img, [data-product-image]");
+        if (image) {
+          image.src = variant.featured_image.src;
+          image.alt = variant.featured_image.alt || variant.name;
+        }
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set("variant", variant.id);
+      window.history.replaceState({}, "", url);
+    }
+
+    root.addEventListener("change", render);
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Sélecteur Terre & Mèche",
+  "tag": "section",
+  "class": "tm-variant-picker",
+  "settings": [],
+  "presets": [{ "name": "Sélecteur Terre & Mèche" }]
+}
+{% endschema %}
