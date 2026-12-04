@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sand: #efe7dc;
+  --color-sand-deep: #e3d7c6;
+  --color-foam: #f6f1e9;
+  --color-green: #24352b;
+  --color-clay: #c46a3f;
+  --color-clay-deep: #8e4527;
+  --color-muted: #5e5950;
+  --color-line: #ddd2c2;
+  --color-stock: #2f6b45;
+  --color-ink: #16130f;
+  --color-amber: #e39a2d;
+}
+
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display), Georgia, "Times New Roman", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-sand);
+  color: var(--color-green);
+  font-family: var(--font-sans), sans-serif;
+  padding-bottom: 5.5rem;
+}
+
+:focus-visible {
+  outline: 2px solid #24352b;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #24352b;
+  color: #efe7dc;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 60;
+  background: #24352b;
+  color: #efe7dc;
+  border-radius: 999px;
+  padding: 0.6rem 1rem;
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.fold summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+
+.fold summary::after {
+  content: "+";
+}
+
+.fold[open] summary::after {
+  content: "–";
+}
+
+.fold .fold-body {
+  padding: 0 0 1rem;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  max-width: 40rem;
+}
+
+.demo-ribbon {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  background: #16130f;
+  color: #efe7dc;
+  border-radius: 999px;
+  padding: 6px 14px 6px 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.demo-ribbon strong {
+  background: #e39a2d;
+  color: #1a120e;
+  border-radius: 999px;
+  padding: 6px 10px;
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.demo-ribbon .short {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .demo-ribbon .full {
+    display: none;
+  }
+
+  .demo-ribbon .short {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
